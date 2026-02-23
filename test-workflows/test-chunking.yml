@@ -1,0 +1,49 @@
+name: 'Test: Multi-Chunk Content'
+on:
+  workflow_dispatch:
+
+jobs:
+  purview-scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Generate large content
+        id: content
+        run: |
+          # Generate ~10KB of text (will be split into multiple 1KB chunks)
+          CONTENT=$(python3 -c "print('This is test content for chunking. ' * 300)")
+          echo "content<<HEREDOC" >> $GITHUB_OUTPUT
+          echo "$CONTENT" >> $GITHUB_OUTPUT
+          echo "HEREDOC" >> $GITHUB_OUTPUT
+
+      - name: Purview Scan (multi-chunk)
+        id: scan
+        uses: ACTION_REF
+        with:
+          azure-tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          azure-client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          azure-client-secret: ${{ secrets.AZURE_CLIENT_SECRET }}
+          user-id: ${{ secrets.PURVIEW_USER_ID }}
+          content-source: 'custom'
+          custom-content: ${{ steps.content.outputs.content }}
+          chunk-size-kb: '1'
+          app-location: ${{ secrets.AZURE_CLIENT_ID }}
+          app-location-type: 'application'
+          fail-on-block: 'true'
+          activity-type: 'uploadText'
+          app-name: 'GitHub Purview Test'
+          app-version: '1.0.0'
+
+      - name: Verify chunks
+        if: always()
+        run: |
+          CHUNKS="${{ steps.scan.outputs.chunks-processed }}"
+          echo "Chunks processed: $CHUNKS"
+          echo "Action taken: ${{ steps.scan.outputs.action-taken }}"
+          if [ "$CHUNKS" -gt 1 ] 2>/dev/null; then
+            echo "SUCCESS: Content was split into $CHUNKS chunks"
+          else
+            echo "UNEXPECTED: Only $CHUNKS chunk(s) processed, expected multiple"
+            exit 1
+          fi

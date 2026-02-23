@@ -1,0 +1,37 @@
+name: 'Test: Audit Only (Guest User)'
+on:
+  workflow_dispatch:
+
+jobs:
+  purview-scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Purview Scan (guest audit)
+        id: scan
+        uses: ACTION_REF
+        with:
+          azure-tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          azure-client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          azure-client-secret: ${{ secrets.AZURE_CLIENT_SECRET }}
+          # user-id intentionally omitted to test guest/audit-only path
+          content-source: 'custom'
+          custom-content: 'Testing guest user audit path with no user-id provided.'
+          app-location: ${{ secrets.AZURE_CLIENT_ID }}
+          app-location-type: 'application'
+          fail-on-block: 'true'
+          activity-type: 'uploadText'
+
+      - name: Verify audit-only
+        if: always()
+        run: |
+          echo "Action taken: ${{ steps.scan.outputs.action-taken }}"
+          echo "Scopes applicable: ${{ steps.scan.outputs.scopes-applicable }}"
+          echo "Chunks processed: ${{ steps.scan.outputs.chunks-processed }}"
+          if [ "${{ steps.scan.outputs.action-taken }}" = "audit-only" ]; then
+            echo "SUCCESS: Guest audit path worked correctly"
+          else
+            echo "UNEXPECTED: action-taken was '${{ steps.scan.outputs.action-taken }}', expected 'audit-only'"
+            exit 1
+          fi

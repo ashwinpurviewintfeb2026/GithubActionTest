@@ -1,0 +1,39 @@
+name: 'Test: Fail on Block'
+on:
+  workflow_dispatch:
+
+jobs:
+  purview-scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Purview Scan (should fail)
+        id: scan
+        uses: ACTION_REF
+        continue-on-error: true
+        with:
+          azure-tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          azure-client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          azure-client-secret: ${{ secrets.AZURE_CLIENT_SECRET }}
+          user-id: ${{ secrets.PURVIEW_USER_ID }}
+          content-source: 'custom'
+          custom-content: 'Credit Card: 4111-1111-1111-1111'
+          app-location: ${{ secrets.AZURE_CLIENT_ID }}
+          app-location-type: 'application'
+          fail-on-block: 'true'
+          activity-type: 'uploadText'
+          app-name: 'GitHub Purview Test'
+          app-version: '1.0.0'
+
+      - name: Verify step failed
+        run: |
+          echo "Step outcome: ${{ steps.scan.outcome }}"
+          echo "Action taken: ${{ steps.scan.outputs.action-taken }}"
+          if [ "${{ steps.scan.outcome }}" = "failure" ]; then
+            echo "SUCCESS: Action correctly failed on block"
+          else
+            echo "UNEXPECTED: Action did not fail. Outcome: ${{ steps.scan.outcome }}"
+            echo "NOTE: If the DLP policy was recently created, it may not have propagated yet."
+            exit 1
+          fi

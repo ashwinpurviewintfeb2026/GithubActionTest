@@ -1,0 +1,88 @@
+name: 'Purview Data Security Action'
+description: 'Integrate Microsoft Purview Data Security capabilities into GitHub workflows for DLP policy evaluation'
+author: 'Microsoft'
+
+branding:
+  icon: 'shield'
+  color: 'blue'
+
+inputs:
+  azure-tenant-id:
+    description: 'Azure AD Tenant ID'
+    required: true
+  azure-client-id:
+    description: 'Azure AD Application (client) ID'
+    required: true
+  azure-client-secret:
+    description: 'Azure AD Application client secret'
+    required: true
+  user-id:
+    description: >
+      Azure AD User ID (GUID) of the user performing the action.
+      If not provided, the action will run in guest/audit-only mode.
+    required: false
+    default: ''
+  github-to-azure-user-map:
+    description: >
+      JSON mapping of GitHub usernames to Azure AD User IDs.
+      Example: {"octocat": "00000000-0000-0000-0000-000000000000"}
+      If provided, the action will attempt to resolve the GitHub actor to an Azure AD user.
+    required: false
+    default: ''
+  content-source:
+    description: 'Source of content to scan: "pr-diff", "push-diff", "files", or "custom"'
+    required: false
+    default: 'pr-diff'
+  file-patterns:
+    description: 'Glob patterns for files to scan (when content-source is "files")'
+    required: false
+    default: '**/*'
+  custom-content:
+    description: 'Custom text content to scan (when content-source is "custom")'
+    required: false
+    default: ''
+  chunk-size-kb:
+    description: 'Maximum chunk size in KB for content splitting (1-100)'
+    required: false
+    default: '4'
+  app-name:
+    description: 'Name of the integrated application (shown in Purview)'
+    required: false
+    default: 'GitHub Purview Action'
+  app-version:
+    description: 'Version of the integrated application'
+    required: false
+    default: '1.0.0'
+  app-location:
+    description: >
+      Application location value for policy matching.
+      This is the Azure AD App ID or URL that policies are scoped to.
+    required: true
+  app-location-type:
+    description: 'Type of application location: "application", "domain", or "url"'
+    required: false
+    default: 'application'
+  fail-on-block:
+    description: 'Fail the GitHub Action if Purview returns a block action'
+    required: false
+    default: 'true'
+  activity-type:
+    description: 'Activity type: "uploadText", "uploadFile", "downloadText", "downloadFile"'
+    required: false
+    default: 'uploadText'
+
+outputs:
+  policy-result:
+    description: 'JSON string of full policy evaluation result'
+  action-taken:
+    description: '"allowed", "blocked", "restricted", or "audit-only"'
+  scopes-applicable:
+    description: '"true" if protection scopes were applicable, "false" otherwise'
+  correlation-id:
+    description: 'Correlation ID for tracking the request in Purview'
+  chunks-processed:
+    description: 'Number of content chunks processed'
+
+runs:
+  using: 'node20'
+  main: 'dist/index.js'

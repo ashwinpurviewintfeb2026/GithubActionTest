@@ -1,0 +1,12 @@
+node_modules/
+lib/
+coverage/
+*.js.map
+*.d.ts
+!jest.config.ts
+.env
+credentials.json
+tenant-setup/config.json
+
+# Claude temporary files
+tmpclaude-*

@@ -1,0 +1,39 @@
+name: 'Test: PR Diff Scanning'
+on:
+  pull_request:
+    types: [opened, synchronize]
+
+jobs:
+  purview-scan:
+    runs-on: ubuntu-latest
+    permissions:
+      pull-requests: read
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Purview Scan PR Diff
+        id: scan
+        uses: ACTION_REF
+        with:
+          azure-tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          azure-client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          azure-client-secret: ${{ secrets.AZURE_CLIENT_SECRET }}
+          user-id: ${{ secrets.PURVIEW_USER_ID }}
+          content-source: 'pr-diff'
+          app-location: ${{ secrets.AZURE_CLIENT_ID }}
+          app-location-type: 'application'
+          fail-on-block: 'true'
+          activity-type: 'uploadText'
+          app-name: 'GitHub PR Scanner'
+          app-version: '1.0.0'
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Show results
+        if: always()
+        run: |
+          echo "Action taken: ${{ steps.scan.outputs.action-taken }}"
+          echo "Scopes applicable: ${{ steps.scan.outputs.scopes-applicable }}"
+          echo "Chunks processed: ${{ steps.scan.outputs.chunks-processed }}"
+          echo "Correlation ID: ${{ steps.scan.outputs.correlation-id }}"
