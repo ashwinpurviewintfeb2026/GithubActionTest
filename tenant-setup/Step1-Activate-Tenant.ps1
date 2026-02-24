@@ -7,7 +7,7 @@
     cmdlets work. This script checks readiness and guides through any missing steps.
 
     Required steps for a fresh tenant:
-      1. Global Admin visits https://compliance.microsoft.com and accepts first-run terms
+      1. Global Admin visits https://purview.microsoft.com and accepts first-run terms
       2. Wait 24-72 hours for the compliance workload to provision
       3. ExchangeOnlineManagement module must be installed
 
@@ -75,11 +75,11 @@ Write-Host "  ──────────────────────
 Write-Info "For new tenants, a Global Admin must visit the compliance portal once"
 Write-Info "to accept data handling terms before DLP APIs and PowerShell work."
 Write-Host ""
-Write-Host "  ACTION: Open https://compliance.microsoft.com in a browser" -ForegroundColor White
+Write-Host "  ACTION: Open https://purview.microsoft.com in a browser" -ForegroundColor White
 Write-Host "          Sign in as Global Admin and complete the first-run experience." -ForegroundColor White
 Write-Host ""
 
-$confirmed = Read-Host "Has a Global Admin already visited compliance.microsoft.com? (Y/n)"
+$confirmed = Read-Host "Has a Global Admin already visited purview.microsoft.com? (Y/n)"
 if ($confirmed -eq 'n') {
     Write-Host ""
     Write-Warn "Please complete the activation, then wait 24-72 hours and re-run this script."
@@ -108,6 +108,12 @@ Write-Host ""
 
 $provisioned = $false
 try {
+    Import-Module ExchangeOnlineManagement -Force -ErrorAction Stop
+    # Workaround: EOM v3.x has a bug where Connect-IPPSSession internally defaults
+    # LogLevel to null, which fails its own [ValidateNotNullOrEmpty()] check.
+    # Setting $PSDefaultParameterValues supplies a valid default before binding runs.
+    if (-not $PSDefaultParameterValues) { $PSDefaultParameterValues = @{} }
+    $PSDefaultParameterValues['Connect-IPPSSession:LogLevel'] = 'Default'
     if ($AdminUpn) {
         Connect-IPPSSession -UserPrincipalName $AdminUpn -ErrorAction Stop
     }
@@ -123,7 +129,7 @@ catch {
     $msg = $_.Exception.Message
     if ($msg -match 'provisioned|onboard|not available') {
         Write-Fail "Compliance workload not yet provisioned."
-        Write-Warn "Wait 24-72 hours after first visiting compliance.microsoft.com, then retry."
+        Write-Warn "Wait 24-72 hours after first visiting purview.microsoft.com, then retry."
     }
     else {
         Write-Fail "Connection error: $msg"
@@ -142,7 +148,7 @@ else {
     Write-Warn "Tenant is not yet ready."
     Write-Host ""
     Write-Host "  Checklist:" -ForegroundColor White
-    Write-Host "    [ ] Visit https://compliance.microsoft.com as Global Admin" -ForegroundColor White
+    Write-Host "    [ ] Visit https://purview.microsoft.com as Global Admin" -ForegroundColor White
     Write-Host "    [ ] Accept first-run terms" -ForegroundColor White
     Write-Host "    [ ] Wait 24-72 hours for provisioning" -ForegroundColor White
     Write-Host "    [ ] Re-run this script to verify" -ForegroundColor White

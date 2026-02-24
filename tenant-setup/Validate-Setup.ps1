@@ -180,6 +180,7 @@ try {
             }
             catch {
                 try {
+                    Import-Module ExchangeOnlineManagement -Force -ErrorAction Stop
                     Connect-IPPSSession -ErrorAction Stop
                     $connected = $true
                 }

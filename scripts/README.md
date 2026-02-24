@@ -12,7 +12,7 @@ Fully automated end-to-end testing of the Purview Data Security GitHub Action.
 
 If this is a **new Microsoft 365 E5 tenant**, complete these steps before running any scripts:
 
-1. Sign in to `https://compliance.microsoft.com` as **Global Admin** and accept terms.
+1. Sign in to `https://purview.microsoft.com` as **Global Admin** and accept terms.
 2. Wait **24–72 hours** for the compliance workload to provision.
 3. Run `.\Setup-TenantActivation.ps1` to verify readiness.
 
@@ -68,7 +68,7 @@ gh auth login
 .\Setup-TenantActivation.ps1
 ```
 
-Guides through the first-run activation at `https://compliance.microsoft.com` and verifies
+Guides through the first-run activation at `https://purview.microsoft.com` and verifies
 the compliance workload is provisioned. Skip if the tenant is already activated.
 
 ### 1. Check Prerequisites

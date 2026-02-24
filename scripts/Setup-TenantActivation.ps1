@@ -6,7 +6,7 @@
     New Microsoft 365 E5 tenants (including developer sandbox tenants) require several
     one-time activation steps before the Purview DLP APIs and PowerShell cmdlets work:
 
-      1. Global Admin must visit and accept terms at https://compliance.microsoft.com
+      1. Global Admin must visit and accept terms at https://purview.microsoft.com
       2. Compliance workloads must be provisioned (automatic, but takes 24-72 hours)
       3. ExchangeOnlineManagement module must be installed
 
@@ -82,7 +82,7 @@ Write-Info "For new tenants, the Purview compliance portal must be activated onc
 Write-Info "a Global Administrator before DLP APIs and PowerShell cmdlets work."
 Write-Host ""
 Write-Host "  ACTION REQUIRED:" -ForegroundColor Yellow
-Write-Host "  1. Open https://compliance.microsoft.com in a browser" -ForegroundColor White
+Write-Host "  1. Open https://purview.microsoft.com in a browser" -ForegroundColor White
 Write-Host "  2. Sign in with a Global Admin account" -ForegroundColor White
 Write-Host "  3. Accept the data handling and privacy terms when prompted" -ForegroundColor White
 Write-Host "  4. Allow 24-72 hours for the compliance workload to fully provision" -ForegroundColor White
@@ -94,7 +94,7 @@ Write-Host ""
 $confirmed = Read-Host "Have you completed the compliance portal activation? (Y/n)"
 if ($confirmed -eq 'n') {
     Write-Host ""
-    Write-Warn "Please complete the activation at https://compliance.microsoft.com"
+    Write-Warn "Please complete the activation at https://purview.microsoft.com"
     Write-Warn "then re-run this script to verify provisioning."
     Write-Host ""
     exit 0
@@ -138,6 +138,7 @@ Write-Host ""
 
 $provisioned = $false
 try {
+    Import-Module ExchangeOnlineManagement -Force -ErrorAction Stop
     if ($AdminUpn) {
         Connect-IPPSSession -UserPrincipalName $AdminUpn -ErrorAction Stop
     }
@@ -163,7 +164,7 @@ catch {
     }
     else {
         Write-Fail "Connection failed: $msg"
-        Write-Warn "Check that the activation step was completed at https://compliance.microsoft.com"
+        Write-Warn "Check that the activation step was completed at https://purview.microsoft.com"
     }
 }
 
@@ -184,7 +185,7 @@ else {
     Write-Warn "Tenant compliance workload is not yet ready."
     Write-Host ""
     Write-Host "Checklist:" -ForegroundColor White
-    Write-Host "  [ ] Visit https://compliance.microsoft.com as Global Admin" -ForegroundColor White
+    Write-Host "  [ ] Visit https://purview.microsoft.com as Global Admin" -ForegroundColor White
     Write-Host "  [ ] Accept terms and complete first-run experience" -ForegroundColor White
     Write-Host "  [ ] Wait 24-72 hours for provisioning" -ForegroundColor White
     Write-Host "  [ ] Re-run this script to verify" -ForegroundColor White

@@ -206,6 +206,7 @@ if ($config.policyName -and $mod) {
     }
     catch {
         try {
+            Import-Module ExchangeOnlineManagement -Force -ErrorAction Stop
             if ($AdminUpn) { Connect-IPPSSession -UserPrincipalName $AdminUpn -ErrorAction Stop }
             else           { Connect-IPPSSession -ErrorAction Stop }
             $connected = $true

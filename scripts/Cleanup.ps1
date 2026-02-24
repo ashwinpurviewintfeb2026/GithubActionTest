@@ -177,7 +177,7 @@ try {
         Write-Host "  Connect-IPPSSession" -ForegroundColor Yellow
         Write-Host "  Remove-DlpCompliancePolicy -Identity `"$($config.policyName)`" -Confirm:`$false" -ForegroundColor Yellow
         Write-Host ""
-        Write-Info "Or delete it from: https://compliance.microsoft.com > DLP > Policies"
+        Write-Info "Or delete it from: https://purview.microsoft.com > DLP > Policies"
         Write-Host ""
         $cleaned += "DLP policy: manual cleanup shown"
     }

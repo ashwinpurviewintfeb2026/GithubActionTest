@@ -133,7 +133,7 @@ You need at least one DLP policy that will match the content you send. This is t
 
 ### 5.1 Create a DLP Policy (Block on Credit Card Numbers)
 
-1. Go to [Microsoft Purview Compliance Portal](https://compliance.microsoft.com) > **Data loss prevention > Policies**.
+1. Go to [Microsoft Purview Compliance Portal](https://purview.microsoft.com) > **Data loss prevention > Policies**.
 2. Click **Create policy**.
 3. Choose template: **Financial > U.S. Financial Data** (or start from a custom policy).
 4. Name: `Test - Block Credit Cards in GitHub`
@@ -563,7 +563,7 @@ jobs:
 
 ### 10.1 Activity Explorer
 
-1. Go to [Purview Compliance Portal](https://compliance.microsoft.com) > **Data loss prevention > Activity explorer**.
+1. Go to [Purview Compliance Portal](https://purview.microsoft.com) > **Data loss prevention > Activity explorer**.
 2. Filter by:
    - **Date range**: Last 24 hours
    - **Activity type**: "DLP policy matched" or "DLP rule matched"
@@ -581,7 +581,7 @@ jobs:
 
 ### 10.3 Audit Log
 
-1. Go to [Purview Compliance Portal](https://compliance.microsoft.com) > **Audit > Audit log search**.
+1. Go to [Purview Compliance Portal](https://purview.microsoft.com) > **Audit > Audit log search**.
 2. Search for activities by your test user.
 3. Content Activity calls should appear as audit entries.
 

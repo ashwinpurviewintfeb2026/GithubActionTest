@@ -82,6 +82,7 @@ try {
     }
     catch {
         try {
+            Import-Module ExchangeOnlineManagement -Force -ErrorAction Stop
             if ($AdminUpn) { Connect-IPPSSession -UserPrincipalName $AdminUpn }
             else           { Connect-IPPSSession }
             Write-Ok "Connected."

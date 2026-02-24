@@ -128,7 +128,7 @@ try {
         $mod = Get-Module -ListAvailable -Name 'ExchangeOnlineManagement' -ErrorAction SilentlyContinue
         if (-not $mod) {
             Write-Warn "ExchangeOnlineManagement not installed. Skipping DLP cleanup."
-            Write-Info "Install it and re-run, or delete the policy manually in compliance.microsoft.com."
+            Write-Info "Install it and re-run, or delete the policy manually in purview.microsoft.com."
             $errors += "ExchangeOnlineManagement not installed"
         }
         else {
@@ -139,13 +139,14 @@ try {
             }
             catch {
                 try {
+                    Import-Module ExchangeOnlineManagement -Force -ErrorAction Stop
                     if ($AdminUpn) { Connect-IPPSSession -UserPrincipalName $AdminUpn -ErrorAction Stop }
                     else           { Connect-IPPSSession -ErrorAction Stop }
                     $connected = $true
                 }
                 catch {
                     Write-Warn "Could not connect to IPPS: $($_.Exception.Message)"
-                    Write-Info "Delete the DLP policy manually in compliance.microsoft.com."
+                    Write-Info "Delete the DLP policy manually in purview.microsoft.com."
                     $errors += "IPPS connection failed"
                 }
             }

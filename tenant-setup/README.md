@@ -187,7 +187,7 @@ will try to build automatically (`npm ci && npm run package`). Workflows use `us
 ```
 
 Checks that the compliance workload is provisioned. On a brand-new E5 tenant, you must
-visit [compliance.microsoft.com](https://compliance.microsoft.com) as Global Admin and
+visit [purview.microsoft.com](https://purview.microsoft.com) as Global Admin and
 accept the first-run terms. Then wait 24–72 hours before DLP cmdlets work.
 
 > **Licensing note:** The Purview DLP evaluation Graph API

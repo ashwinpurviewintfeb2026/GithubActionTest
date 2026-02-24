@@ -14,7 +14,7 @@
     Prerequisites:
       - ExchangeOnlineManagement module installed
       - Global Admin or Compliance Admin account
-      - compliance.microsoft.com must have been visited once (first-run activation)
+      - purview.microsoft.com must have been visited once (first-run activation)
         Run .\Setup-TenantActivation.ps1 if you have not done this yet.
 
 .PARAMETER PolicyName
@@ -110,6 +110,7 @@ try {
     catch {
         # Not connected — attempt connection
         try {
+            Import-Module ExchangeOnlineManagement -Force -ErrorAction Stop
             if ($AdminUpn) {
                 Connect-IPPSSession -UserPrincipalName $AdminUpn
             }
