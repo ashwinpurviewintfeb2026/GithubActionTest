@@ -82,9 +82,8 @@ async function run(): Promise<void> {
     const processContentClient = new ProcessContentClient(graphClient, logger);
     const contentActivityClient = new ContentActivityClient(graphClient, logger);
 
-    const octokit = github.getOctokit(
-      process.env.GITHUB_TOKEN ?? core.getInput('github-token') ?? '',
-    );
+    const githubToken = core.getInput('github-token') || process.env.GITHUB_TOKEN || '';
+    const octokit = github.getOctokit(githubToken);
     const contentCollector = new GitHubContentCollector(
       octokit,
       {

@@ -70,6 +70,10 @@ inputs:
     description: 'Activity type: "uploadText", "uploadFile", "downloadText", "downloadFile"'
     required: false
     default: 'uploadText'
+  github-token:
+    description: 'GitHub token for API access (PR diffs, push diffs, file listing). Defaults to the automatic GITHUB_TOKEN.'
+    required: false
+    default: ${{ github.token }}
 
 outputs:
   policy-result:

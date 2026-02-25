@@ -30040,7 +30040,8 @@ async function run() {
         const protectionScopesClient = new protectionScopes_1.ProtectionScopesClient(graphClient, logger);
         const processContentClient = new processContent_1.ProcessContentClient(graphClient, logger);
         const contentActivityClient = new contentActivity_1.ContentActivityClient(graphClient, logger);
-        const octokit = github.getOctokit(process.env.GITHUB_TOKEN ?? core.getInput('github-token') ?? '');
+        const githubToken = core.getInput('github-token') || process.env.GITHUB_TOKEN || '';
+        const octokit = github.getOctokit(githubToken);
         const contentCollector = new collector_1.GitHubContentCollector(octokit, {
             repo: github.context.repo,
             payload: github.context.payload,
