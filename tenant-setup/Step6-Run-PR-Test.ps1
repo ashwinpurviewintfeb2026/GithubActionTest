@@ -128,7 +128,7 @@ Note: Synthetic test data for DLP validation via PR diff.
         --body $prBody 2>$null
     if ($LASTEXITCODE -ne 0) { throw "Failed to create PR (branch was pushed but PR not created)." }
     $prNumber = ($prUrl -split '/')[-1]
-    Write-Ok "PR #$prNumber: $prUrl"
+    Write-Ok "PR #${prNumber}: $prUrl"
     Write-Host ""
 
     # Poll for workflow run
